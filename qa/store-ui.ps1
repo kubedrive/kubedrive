@@ -65,13 +65,14 @@ try {
   foreach ($i in 1..3) {
     Click-Element "Open tutorial-$i"
     Click-Element 'Use this cluster'
-    $null = Find-Element "tutorial-${i}: Connected"
+    $null = Find-Element 'NODES'
+    Write-Output "Opened tutorial-$i overview"
     Click-Element 'All clusters'
   }
   Click-Element 'Open tutorial-4'
-  $null = Find-Element '*3/3*'
+  $null = Find-Element 'Replace from*'
   Restart-App
-  $null = Find-Element '*3/3*'
+  $null = Find-Element 'Replace from*'
   Write-Output 'Fourth cluster still blocked after restart'
   Click-Element 'All clusters'
   Click-Element 'Open tutorial-1'
