@@ -1,12 +1,14 @@
 name: windows-smoke
 run-name: Microsoft Store installation and launch for KubeDrive 0.6.19
 on: workflow_dispatch
-permissions: {}
+permissions:
+  contents: read
 jobs:
   store:
     runs-on: windows-latest
     timeout-minutes: 12
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Install from Microsoft Store on a clean Windows runner
         shell: pwsh
         run: |
@@ -29,3 +31,6 @@ jobs:
           if (!$app) { throw 'Application window did not open' }
           $app | Select-Object ProcessName,MainWindowTitle,Responding
           if (!$app.Responding) { throw 'Window is unresponsive' }
+      - name: Exercise the Free plan and previous logs in the Store UI
+        shell: pwsh
+        run: ./qa/store-ui.ps1
