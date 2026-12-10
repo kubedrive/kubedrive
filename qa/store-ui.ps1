@@ -65,7 +65,7 @@ try {
   foreach ($i in 1..3) {
     Click-Element "Open tutorial-$i"
     Click-Element 'Use this cluster'
-    $null = Find-Element 'NODES'
+    $null = Find-Element "tutorial-${i}: Connected*"
     Write-Output "Opened tutorial-$i overview"
     Click-Element 'All clusters'
   }

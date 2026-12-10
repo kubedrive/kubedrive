@@ -21,6 +21,7 @@ class H(BaseHTTPRequestHandler):
    data=b'2026-12-10T10:00:00Z FATAL lookup inventory-db.shop: no such host\n' if prev else b'2026-12-10T10:00:01Z starting inventory\n'
    self.send_response(200);self.send_header('Content-Type','text/plain');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
   data=json.dumps(obj).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
+ThreadingHTTPServer.request_queue_size = 256
 ports=[]
 for i in range(4):
  srv=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
