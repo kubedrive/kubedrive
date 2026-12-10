@@ -42,12 +42,21 @@ function Restart-App {
 }
 $null = Find-Element 'No contexts found in kubeconfig*'
 Write-Output 'Confirmed clean empty state'
-$fixture = Start-Process python -ArgumentList 'qa/store-api.py' -PassThru
+$ready = Join-Path $env:RUNNER_TEMP 'store-fixture-ports.json'
+$errlog = Join-Path $env:RUNNER_TEMP 'fixture-stderr.txt'
+$python = (Get-Command python.exe).Source
+$fixture = Start-Process -FilePath $python -ArgumentList @((Resolve-Path 'qa/store-api.py'),$ready) -RedirectStandardError $errlog -PassThru
 try {
+  for ($attempt=0; $attempt -lt 50 -and !(Test-Path $ready); $attempt++) {
+    if ($fixture.HasExited) { throw "Fixture exited: $(Get-Content $errlog -Raw)" }
+    Start-Sleep -Milliseconds 200
+  }
+  $ports = Get-Content $ready -Raw | ConvertFrom-Json
+  foreach ($port in $ports) { $version = Invoke-RestMethod -NoProxy "http://127.0.0.1:$port/version"; Write-Output "$port $($version.gitVersion)" }
   $empty = @{apiVersion='v1';kind='Config';users=@(@{name='demo';user=@{}});clusters=@();contexts=@()}
   foreach ($i in 1..4) {
     $n = "tutorial-$i"
-    $empty.clusters += @{name=$n;cluster=@{server="http://127.0.0.1:$(19640+$i)"}}
+    $empty.clusters += @{name=$n;cluster=@{server="http://127.0.0.1:$($ports[$i-1])"}}
     $empty.contexts += @{name=$n;context=@{cluster=$n;user='demo'}}
   }
   New-Item -Type Directory "$HOME/.kube" -Force | Out-Null

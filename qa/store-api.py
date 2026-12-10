@@ -1,5 +1,6 @@
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
-import json, time,threading
+import json, time,threading,sys
+from pathlib import Path
 class H(BaseHTTPRequestHandler):
  def log_message(self,*a): pass
  def do_GET(self):
@@ -20,6 +21,9 @@ class H(BaseHTTPRequestHandler):
    data=b'2026-12-10T10:00:00Z FATAL lookup inventory-db.shop: no such host\n' if prev else b'2026-12-10T10:00:01Z starting inventory\n'
    self.send_response(200);self.send_header('Content-Type','text/plain');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return
   data=json.dumps(obj).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data)
-for i in range(1,5):
- srv=ThreadingHTTPServer(('127.0.0.1',19640+i),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
+ports=[]
+for i in range(4):
+ srv=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
+ ports.append(srv.server_port)
+Path(sys.argv[1]).write_text(json.dumps(ports))
 threading.Event().wait()
